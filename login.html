@@ -11,6 +11,7 @@
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
@@ -19,7 +20,7 @@
         <nav class="container" aria-label="Main">
             <a class="brand" href="index.html">Wanderlist</a>
             <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html">Explore</a></li>
                 <li><a href="login.html" aria-current="page">Log in</a></li>
                 <li><a href="register.html">Register</a></li>
             </ul>
@@ -34,21 +35,34 @@
 
         <section class="auth-main">
             <div class="auth-box">
-                <h2>Log in</h2>
+                <h2 id="box-title">Log in</h2>
+                <p id="message" class="form-message" role="alert"></p>
 
-                <form action="#" method="post">
+                <form id="login-form">
                     <div class="field">
                         <label for="username">Username</label>
                         <input type="text" id="username" name="username" autocomplete="username" required>
                     </div>
-
                     <div class="field">
                         <label for="password">Password</label>
                         <input type="password" id="password" name="password" autocomplete="current-password" required>
                     </div>
-                     <p id="message" class="form-message" role="alert"></p>
+                    <button type="submit" class="btn btn-block">Continue</button>
+                </form>
 
-                    <button type="submit" class="btn btn-block">Log in</button>
+                <form id="mfa-form" hidden>
+                    <div id="setup-box" hidden>
+                        <p>Open an authenticator app (Google Authenticator, Microsoft Authenticator, or Authy), choose
+                            <strong>Enter a setup key</strong>, and use:</p>
+                        <p class="muted small">Account name: <span id="account-name"></span><br>Key type: time-based</p>
+                        <p class="secret-key" id="secret-key"></p>
+                    </div>
+                    <div class="field">
+                        <label for="code">6-digit code</label>
+                        <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+                            maxlength="6" pattern="[0-9]{6}" required>
+                    </div>
+                    <button type="submit" class="btn btn-block">Verify and log in</button>
                 </form>
 
                 <p class="auth-switch">New here? <a href="register.html">Create an account</a></p>
@@ -59,6 +73,7 @@
     <footer class="site-footer">
         <div class="container">Wanderlist &middot; IT 340 project</div>
     </footer>
+
     <script src="js/auth.js"></script>
 </body>
 

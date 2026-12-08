@@ -1,0 +1,242 @@
+/* Wanderlist - Milestone 3 additions (loaded after style.css) */
+
+[hidden] {
+    display: none !important;
+}
+
+.small {
+    font-size: 0.875rem;
+}
+
+.stack>*+* {
+    margin-top: 1.5rem;
+}
+
+.hero-copy {
+    max-width: 56rem;
+}
+
+select,
+textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+select:focus,
+textarea:focus {
+    border-color: var(--teal);
+    outline: 3px solid rgba(31, 122, 140, 0.25);
+    outline-offset: 0;
+}
+
+textarea {
+    resize: vertical;
+}
+
+input[type="file"] {
+    font: inherit;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.9rem;
+    margin: 1.25rem 0 0;
+}
+
+.toolbar .field {
+    margin: 0;
+    min-width: 9rem;
+}
+
+.toolbar .grow {
+    flex: 1 1 14rem;
+}
+
+.btn-small {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--ink);
+}
+
+.btn-ghost:hover {
+    color: #fff;
+}
+
+.panel {
+    padding: 1.5rem;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+}
+
+.panel h2 {
+    margin-bottom: 0.75rem;
+}
+
+/* Explore cards */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    margin: 1rem 0;
+    padding: 0;
+}
+
+.country-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.country-card .flag {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    border-bottom: 2px solid var(--ink);
+}
+
+.country-body {
+    padding: 1rem 1.1rem 1.1rem;
+}
+
+.country-body h3 {
+    margin-bottom: 0.25rem;
+}
+
+.country-body p {
+    margin: 0 0 0.3rem;
+}
+
+.flag {
+    display: block;
+    background: var(--sky);
+}
+
+.flag-empty {
+    height: 130px;
+}
+
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+}
+
+.card-actions select {
+    width: auto;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.9rem;
+}
+
+/* Country page */
+.country-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: flex-start;
+}
+
+.country-head .flag {
+    width: 220px;
+    max-width: 100%;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0.5rem 0 0;
+}
+
+.facts dt {
+    color: var(--ink-soft);
+}
+
+.facts dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+/* Lists of spots, reviews, saved countries */
+.plain-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.row p {
+    margin: 0.25rem 0 0;
+}
+
+.list-row {
+    align-items: flex-start;
+}
+
+.list-main {
+    flex: 1 1 18rem;
+}
+
+.list-main textarea {
+    margin-top: 0.4rem;
+}
+
+.stars {
+    color: var(--teal-dark);
+    letter-spacing: 0.1em;
+}
+
+.import-field {
+    margin-top: 1.25rem;
+}
+
+#list-msg {
+    margin-top: 1rem;
+}
+
+/* Login: two-step verification */
+.secret-key {
+    padding: 0.75rem;
+    background: var(--sky);
+    border: 2px dashed var(--ink);
+    border-radius: var(--radius);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: center;
+    word-break: break-all;
+}
+
+#code {
+    letter-spacing: 0.3em;
+    font-size: 1.2rem;
+    text-align: center;
+}

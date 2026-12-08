@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My List - Wanderlist</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+
+<body>
+
+    <header class="site-nav">
+        <nav class="container" aria-label="Main">
+            <a class="brand" href="index.html">Wanderlist</a>
+            <ul class="nav-links"></ul>
+        </nav>
+    </header>
+
+    <main class="section">
+        <div class="container stack">
+            <h1>My list</h1>
+
+            <section class="panel" aria-label="Saved countries">
+                <ul id="tabs" class="list-tabs" aria-label="List categories"></ul>
+                <p id="list-msg" class="form-message error" role="alert"></p>
+                <ul id="items" class="plain-list"></ul>
+            </section>
+
+            <section class="panel" aria-labelledby="io-title">
+                <h2 id="io-title">Import and export</h2>
+                <p class="muted">Export your list as a spreadsheet (CSV), a plain text file, or a KML file you can
+                    import into Google My Maps. You can import a CSV with the same columns: code, name, capital, region,
+                    lat, lng, status, notes.</p>
+                <div class="card-actions">
+                    <button type="button" class="btn btn-small" data-export="csv">Export CSV</button>
+                    <button type="button" class="btn btn-small" data-export="txt">Export text</button>
+                    <button type="button" class="btn btn-small" data-export="kml">Export Google Maps (KML)</button>
+                </div>
+                <div class="field import-field">
+                    <label for="import-file">Import CSV</label>
+                    <input type="file" id="import-file" accept=".csv,text/csv">
+                </div>
+                <p id="io-msg" class="muted" role="status"></p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">Wanderlist &middot; IT 340 project</div>
+    </footer>
+
+    <script src="js/common.js"></script>
+    <script src="js/mylist.js"></script>
+</body>
+
+</html>

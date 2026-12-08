@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Country - Wanderlist</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+
+<body>
+
+    <header class="site-nav">
+        <nav class="container" aria-label="Main">
+            <a class="brand" href="index.html">Wanderlist</a>
+            <ul class="nav-links"></ul>
+        </nav>
+    </header>
+
+    <main class="section">
+        <div class="container stack">
+            <p><a href="index.html">&larr; Back to Explore</a></p>
+
+            <section id="country" class="panel country-head" aria-live="polite">Loading...</section>
+
+            <section class="panel" aria-labelledby="spots-title">
+                <h2 id="spots-title">Tourist spots near the capital</h2>
+                <form id="spot-form" class="toolbar">
+                    <div class="field">
+                        <label for="kind">Type</label>
+                        <select id="kind">
+                            <option value="interesting_places">All</option>
+                            <option value="museums">Museums</option>
+                            <option value="historic">Historic</option>
+                            <option value="architecture">Architecture</option>
+                            <option value="natural">Nature</option>
+                            <option value="cultural">Cultural</option>
+                            <option value="amusements">Amusements</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="radius">Distance</label>
+                        <select id="radius">
+                            <option value="5000">Within 5 km</option>
+                            <option value="15000" selected>Within 15 km</option>
+                            <option value="30000">Within 30 km</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="spot-sort">Sort by</label>
+                        <select id="spot-sort">
+                            <option value="popularity">Popularity</option>
+                            <option value="distance">Distance</option>
+                            <option value="name">Name</option>
+                        </select>
+                    </div>
+                    <div class="field grow">
+                        <label for="spot-name">Filter by name</label>
+                        <input type="search" id="spot-name" placeholder="Type to filter" autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn btn-ticket">Update</button>
+                </form>
+                <p id="spots-msg" class="muted" role="status"></p>
+                <ul id="spots" class="plain-list"></ul>
+            </section>
+
+            <section class="panel" aria-labelledby="reviews-title">
+                <h2 id="reviews-title">Reviews</h2>
+                <p><button id="country-reviews" type="button" class="btn btn-small btn-ghost">Show reviews for this
+                        country</button></p>
+                <ul id="comments" class="plain-list"></ul>
+                <form id="comment-form" hidden>
+                    <div class="toolbar">
+                        <div class="field">
+                            <label for="rating">Rating</label>
+                            <select id="rating">
+                                <option value="5">5 - Excellent</option>
+                                <option value="4">4 - Good</option>
+                                <option value="3">3 - Okay</option>
+                                <option value="2">2 - Poor</option>
+                                <option value="1">1 - Terrible</option>
+                            </select>
+                        </div>
+                        <div class="field grow">
+                            <label for="comment-text">Your review</label>
+                            <textarea id="comment-text" rows="3" maxlength="1000" required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">Post review</button>
+                    <span id="comment-msg" class="form-message error" role="alert"></span>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">Wanderlist &middot; IT 340 project</div>
+    </footer>
+
+    <script src="js/common.js"></script>
+    <script src="js/country.js"></script>
+</body>
+
+</html>
