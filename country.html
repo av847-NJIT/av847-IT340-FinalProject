@@ -35,13 +35,12 @@
                     <div class="field">
                         <label for="kind">Type</label>
                         <select id="kind">
-                            <option value="interesting_places">All</option>
-                            <option value="museums">Museums</option>
-                            <option value="historic">Historic</option>
-                            <option value="architecture">Architecture</option>
-                            <option value="natural">Nature</option>
-                            <option value="cultural">Cultural</option>
-                            <option value="amusements">Amusements</option>
+                            <option value="all">All</option>
+                            <option value="attractions">Attractions</option>
+                            <option value="museums">Museums and galleries</option>
+                            <option value="historic">Historic sites</option>
+                            <option value="viewpoints">Viewpoints</option>
+                            <option value="zoos">Zoos and theme parks</option>
                         </select>
                     </div>
                     <div class="field">
@@ -55,7 +54,7 @@
                     <div class="field">
                         <label for="spot-sort">Sort by</label>
                         <select id="spot-sort">
-                            <option value="popularity">Popularity</option>
+                            <option value="known">Best known</option>
                             <option value="distance">Distance</option>
                             <option value="name">Name</option>
                         </select>
@@ -68,6 +67,7 @@
                 </form>
                 <p id="spots-msg" class="muted" role="status"></p>
                 <ul id="spots" class="plain-list"></ul>
+                <p class="muted small">Map data &copy; OpenStreetMap contributors.</p>
             </section>
 
             <section class="panel" aria-labelledby="reviews-title">
