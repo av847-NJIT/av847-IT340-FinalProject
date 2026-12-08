@@ -41,7 +41,7 @@ renderNav("explore");
                 el("dl", { class: "facts" },
                     ...fact("Capital", (country.capital && country.capital[0]) || "None"),
                     ...fact("Region", [country.region, country.subregion].filter(Boolean).join(" / ")),
-                    ...fact("Population", (country.population || 0).toLocaleString()),
+                    ...fact("Population", popText(country.population)),
                     ...fact("Languages", langs),
                     ...fact("Currency", money)
                 ),
@@ -217,10 +217,9 @@ renderNav("explore");
 
     (async () => {
         try {
-            const res = await fetch(`${EXT_COUNTRIES}/alpha/${code}?fields=${COUNTRY_FIELDS}`);
-            if (!res.ok) throw new Error("status " + res.status);
-            const data = await res.json();
-            country = Array.isArray(data) ? data[0] : data;
+            const all = await loadCountries();
+            country = all.find((c) => c.cca2 === code);
+            if (!country) throw new Error("not found");
         } catch (err) {
             header.textContent = "Could not load this country. Try again in a moment.";
             return;
