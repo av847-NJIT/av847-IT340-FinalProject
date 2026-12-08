@@ -1,10 +1,23 @@
 // Shared helpers for the Explore, Country, and My List pages.
 // All page text is inserted with textContent (never innerHTML), so user input cannot inject HTML.
 const API = "/api";
-const EXT_COUNTRIES = "/external/countries"; // nginx on the FE forwards this to restcountries.com
-const EXT_PLACES = "/external/places"; // nginx on the FE forwards this to OpenTripMap
-const COUNTRY_FIELDS =
-    "name,cca2,capital,capitalInfo,region,subregion,population,flags,languages,currencies";
+const EXT_PLACES = "/external/places"; // nginx on the FE forwards this to the Overpass API (OpenStreetMap)
+const COUNTRIES_URL = "data/countries.json"; // static country list served from this site
+
+// Loads the country list once and keeps it for the whole visit
+let countriesCache = null;
+async function loadCountries() {
+    if (!countriesCache) {
+        const res = await fetch(COUNTRIES_URL);
+        if (!res.ok) throw new Error("Country list error " + res.status);
+        countriesCache = await res.json();
+    }
+    return countriesCache;
+}
+
+// Lower-case and strip accents so "cote" matches "Cote d'Ivoire"
+const norm = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const popText = (n) => (n ? n.toLocaleString() : "Unknown");
 const STATUS_LABEL = { want: "Want to Visit", planning: "Planning", visited: "Visited" };
 
 const getToken = () => localStorage.getItem("token");

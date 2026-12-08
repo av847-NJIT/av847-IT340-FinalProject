@@ -41,7 +41,7 @@ renderNav("explore");
                 el("dl", { class: "facts" },
                     ...fact("Capital", (country.capital && country.capital[0]) || "None"),
                     ...fact("Region", [country.region, country.subregion].filter(Boolean).join(" / ")),
-                    ...fact("Population", (country.population || 0).toLocaleString()),
+                    ...fact("Population", popText(country.population)),
                     ...fact("Languages", langs),
                     ...fact("Currency", money)
                 ),
@@ -57,17 +57,55 @@ renderNav("explore");
         );
     }
 
-    // ---------- Tourist spots ----------
+    // ---------- Tourist spots (OpenStreetMap data through the Overpass API) ----------
+    const HISTORIC = '["historic"~"^(castle|monument|memorial|ruins|archaeological_site|fort)$"]';
+    const KIND_FILTERS = {
+        all: ['["tourism"~"^(attraction|museum|gallery|viewpoint|zoo|theme_park)$"]', HISTORIC],
+        museums: ['["tourism"~"^(museum|gallery)$"]'],
+        attractions: ['["tourism"="attraction"]'],
+        viewpoints: ['["tourism"="viewpoint"]'],
+        zoos: ['["tourism"~"^(zoo|theme_park)$"]'],
+        historic: [HISTORIC],
+    };
+
+    function buildQuery(kind, radius, lat, lon) {
+        const filters = KIND_FILTERS[kind] || KIND_FILTERS.all;
+        const around = `(around:${Number(radius)},${lat},${lon})`;
+        const parts = filters.map((f) => `nwr${f}["name"]${around};`).join("");
+        return `[out:json][timeout:25];(${parts});out center 80;`;
+    }
+
+    function distanceM(lat1, lon1, lat2, lon2) {
+        const rad = (d) => (d * Math.PI) / 180;
+        const dLat = rad(lat2 - lat1);
+        const dLon = rad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return 2 * 6371000 * Math.asin(Math.sqrt(a));
+    }
+
+    // Turns one OpenStreetMap element into the simple object the page uses
+    function toSpot(item, origin) {
+        const tags = item.tags || {};
+        const lat = typeof item.lat === "number" ? item.lat : item.center && item.center.lat;
+        const lon = typeof item.lon === "number" ? item.lon : item.center && item.center.lon;
+        if (!tags.name || typeof lat !== "number" || typeof lon !== "number") return null;
+        return {
+            xid: String(item.type || "x")[0] + item.id, // e.g. "n123", "w456"
+            name: tags.name,
+            kind: tags.tourism || tags.historic || "place",
+            wellKnown: Boolean(tags.wikipedia || tags.wikidata),
+            lat, lon,
+            dist: distanceM(origin[0], origin[1], lat, lon),
+        };
+    }
+
     const sortSpots = {
-        popularity: (a, b) => (b.rate || 0) - (a.rate || 0) || a.dist - b.dist,
+        known: (a, b) => Number(b.wellKnown) - Number(a.wellKnown) || a.dist - b.dist,
         distance: (a, b) => a.dist - b.dist,
         name: (a, b) => a.name.localeCompare(b.name),
     };
 
-    function prettyKind(kinds) {
-        const first = (kinds || "").split(",")[0] || "place";
-        return first.replace(/_/g, " ");
-    }
+    const prettyKind = (kind) => String(kind).replace(/_/g, " ");
 
     function renderSpots() {
         const text = spotName.value.trim().toLowerCase();
@@ -77,28 +115,21 @@ renderNav("explore");
 
         spotsMsg.textContent = shown.length ? `${shown.length} spots shown.` : "No spots match.";
         spotsList.replaceChildren(...shown.map((s) => {
-            const lat = Number(s.point && s.point.lat);
-            const lon = Number(s.point && s.point.lon);
-            const kids = [
-                el("div", {},
-                    el("strong", { text: s.name }),
-                    el("div", { class: "muted small", text: `${prettyKind(s.kinds)} \u00b7 ${(s.dist / 1000).toFixed(1)} km from the capital \u00b7 popularity ${s.rate || 0}` })),
-            ];
+            const info = el("div", {},
+                el("strong", { text: s.name }),
+                el("div", { class: "muted small", text: `${prettyKind(s.kind)} \u00b7 ${(s.dist / 1000).toFixed(1)} km from the capital${s.wellKnown ? " \u00b7 well known" : ""}` }));
             const actions = el("div", { class: "card-actions" });
-            if (/^[A-Za-z0-9_-]{1,40}$/.test(s.xid || "")) {
+            if (/^[A-Za-z0-9_-]{1,40}$/.test(s.xid)) {
                 actions.append(el("button", {
                     class: "btn btn-small btn-ghost", type: "button", text: "Reviews",
                     onclick: () => { target = { id: "spot:" + s.xid, name: s.name }; loadComments(); reviewsTitle.scrollIntoView({ behavior: "smooth" }); },
                 }));
             }
-            if (Number.isFinite(lat) && Number.isFinite(lon)) {
-                actions.append(el("a", {
-                    class: "btn btn-small btn-ghost", target: "_blank", rel: "noopener", text: "Map",
-                    href: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`,
-                }));
-            }
-            kids.push(actions);
-            return el("li", { class: "row" }, ...kids);
+            actions.append(el("a", {
+                class: "btn btn-small btn-ghost", target: "_blank", rel: "noopener", text: "Map",
+                href: `https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lon}#map=16/${s.lat}/${s.lon}`,
+            }));
+            return el("li", { class: "row" }, info, actions);
         }));
     }
 
@@ -109,16 +140,21 @@ renderNav("explore");
             spotForm.hidden = true;
             return;
         }
-        spotsMsg.textContent = "Loading tourist spots...";
+        spotsMsg.textContent = "Loading tourist spots (this can take a few seconds)...";
         spotsList.replaceChildren();
         try {
-            const url = `${EXT_PLACES}/radius?radius=${encodeURIComponent(radiusSel.value)}&lon=${ll[1]}&lat=${ll[0]}` +
-                `&kinds=${encodeURIComponent(kindSel.value)}&rate=1&format=json&limit=60`;
-            const res = await fetch(url);
+            const query = buildQuery(kindSel.value, radiusSel.value, Number(ll[0]), Number(ll[1]));
+            const res = await fetch(`${EXT_PLACES}?data=${encodeURIComponent(query)}`);
             if (!res.ok) throw new Error("status " + res.status);
-            spots = (await res.json()).filter((s) => s && s.name);
+            const data = await res.json();
+            const unique = new Map();
+            for (const item of data.elements || []) {
+                const spot = toSpot(item, ll);
+                if (spot && !unique.has(spot.name + "|" + spot.kind)) unique.set(spot.name + "|" + spot.kind, spot);
+            }
+            spots = [...unique.values()];
         } catch (err) {
-            spotsMsg.textContent = "Could not load tourist spots right now.";
+            spotsMsg.textContent = "The map data service is busy or unreachable. Try again in a moment.";
             return;
         }
         renderSpots();
@@ -181,10 +217,9 @@ renderNav("explore");
 
     (async () => {
         try {
-            const res = await fetch(`${EXT_COUNTRIES}/alpha/${code}?fields=${COUNTRY_FIELDS}`);
-            if (!res.ok) throw new Error("status " + res.status);
-            const data = await res.json();
-            country = Array.isArray(data) ? data[0] : data;
+            const all = await loadCountries();
+            country = all.find((c) => c.cca2 === code);
+            if (!country) throw new Error("not found");
         } catch (err) {
             header.textContent = "Could not load this country. Try again in a moment.";
             return;
